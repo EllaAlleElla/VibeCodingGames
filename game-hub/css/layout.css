@@ -1,0 +1,750 @@
+/* ============================================================================
+ * layout.css —— 外壳布局与通用组件
+ * ==========================================================================*/
+
+/* ------------------------------------------------------------ 骨架 --- */
+
+.gh-app {
+  display: grid;
+  grid-template-columns: calc(230px * var(--gh-scale)) 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------ 侧边栏 --- */
+
+.gh-side {
+  background: var(--gh-panel);
+  border-right: 1px solid var(--gh-line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transition: width .18s ease;
+}
+
+.gh-side__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(16px * var(--gh-scale)) calc(16px * var(--gh-scale)) 12px;
+  border-bottom: 1px solid var(--gh-line-soft);
+}
+
+.gh-side__logo {
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--gh-accent), var(--gh-accent-2));
+  display: grid; place-items: center;
+  font-size: 17px;
+  flex: none;
+  box-shadow: 0 4px 14px rgba(91, 140, 255, .35);
+}
+
+.gh-side__title { font-weight: 650; letter-spacing: -.01em; }
+.gh-side__sub { font-size: 11px; color: var(--gh-muted); }
+
+.gh-side__nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px 16px;
+  min-height: 0;
+}
+
+.gh-side__group {
+  font-size: 11px;
+  color: var(--gh-muted);
+  letter-spacing: .08em;
+  padding: 14px 8px 6px;
+  text-transform: uppercase;
+}
+
+.gh-navitem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: calc(9px * var(--gh-scale)) 10px;
+  border: 0;
+  border-radius: var(--gh-radius-sm);
+  background: transparent;
+  color: var(--gh-fg-2);
+  text-align: left;
+  margin-bottom: 2px;
+  transition: background .14s, color .14s;
+  position: relative;
+}
+
+.gh-navitem:hover { background: var(--gh-panel-2); color: var(--gh-fg); }
+
+.gh-navitem.is-active {
+  background: var(--gh-panel-2);
+  color: var(--gh-fg);
+  box-shadow: inset 0 0 0 1px var(--gh-line);
+}
+
+.gh-navitem.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 20%; bottom: 20%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--gh-accent);
+}
+
+.gh-navitem__icon {
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  border-radius: 6px;
+  font-size: 14px;
+  background: color-mix(in srgb, var(--gh-nav-color, var(--gh-accent)) 18%, transparent);
+  flex: none;
+}
+
+.gh-navitem__text { flex: 1; min-width: 0; }
+.gh-navitem__name { display: block; font-size: 13.5px; }
+.gh-navitem__meta { display: block; font-size: 11px; color: var(--gh-muted); }
+.gh-navitem__badge {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--gh-panel-2);
+  border: 1px solid var(--gh-line);
+  color: var(--gh-muted);
+  flex: none;
+}
+
+.gh-side__foot {
+  padding: 10px;
+  border-top: 1px solid var(--gh-line-soft);
+  display: grid;
+  gap: 6px;
+}
+
+/* ------------------------------------------------------ 主区域 --- */
+
+.gh-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.gh-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px * var(--gh-scale)) calc(16px * var(--gh-scale));
+  border-bottom: 1px solid var(--gh-line);
+  background: var(--gh-glass);
+  backdrop-filter: blur(14px);
+  flex-wrap: wrap;
+  min-height: calc(56px * var(--gh-scale));
+}
+
+.gh-topbar__title {
+  display: flex; align-items: center; gap: 9px;
+  margin-right: auto;
+  min-width: 0;
+}
+.gh-topbar__title h1 {
+  font-size: 16px; margin: 0; font-weight: 650;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gh-topbar__title .sub { font-size: 11.5px; color: var(--gh-muted); white-space: nowrap; }
+
+.gh-chips { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+.gh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--gh-panel-2);
+  border: 1px solid var(--gh-line);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.gh-chip__k { color: var(--gh-muted); }
+.gh-chip__v { font-variant-numeric: tabular-nums; font-weight: 600; }
+.gh-chip--timer .gh-chip__v { font-family: var(--gh-mono); }
+.gh-chip--running { box-shadow: inset 0 0 0 1px rgba(61, 220, 151, .35); }
+.gh-chip--running .gh-chip__k::before {
+  content: '';
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gh-win);
+  margin-right: 5px;
+  vertical-align: middle;
+  animation: gh-pulse 1.6s infinite;
+}
+.gh-chip--paused { opacity: .72; }
+.gh-chip--paused .gh-chip__k::before {
+  content: '';
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gh-warn);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+@keyframes gh-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .28; } }
+
+/* ------------------------------------------------------ 内容区 --- */
+
+.gh-content {
+  flex: 1;
+  overflow: auto;
+  padding: calc(18px * var(--gh-scale));
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gh-content > * { width: 100%; max-width: calc(1180px * var(--gh-scale)); }
+
+/* 内容区里放的是「游戏 HUD + 游戏主体」。
+   这两块都不能被 flex 压扁 —— 一旦空间不够，应该让 .gh-content 出现滚动条，
+   而不是把 HUD 的高度挤成 0（之前放大缩放比例时状态条就是被这样挤没的）。 */
+.gh-game-hud,
+.gh-root {
+  flex: 0 0 auto;      /* 不放大也不收缩 */
+  min-height: 0;
+}
+
+.gh-game-hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.gh-game-hud:empty { display: none; }
+
+.gh-toolbar-wrap { padding: 12px 18px 0; }
+
+/* 工具栏：允许换行，但不横向滚动。
+   早先试过 nowrap + overflow-x:auto，结果是窄屏上「作弊」按钮被推到
+   滚动区外面 —— 看得见却点不到，比换行糟糕得多。
+   现在的做法是让它折行；为了让折行不至于把棋盘顶来顶去，
+   用固定行高 + 让中间的空隙吸收剩余宽度。 */
+.gh-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  row-gap: 8px;
+  min-height: calc(40px * var(--gh-scale));
+}
+
+.gh-toolbar > * { flex: 0 0 auto; }
+.gh-toolbar .gh-spacer { flex: 1 1 auto !important; min-width: 8px; }
+
+/* 「作弊」按钮永远保持在最右边，即使折行也不会被挤走 */
+.gh-toolbar .hub-btn--cheat { margin-left: auto; }
+
+/* 游戏自己的「尺寸」滑条这类控件，标签和数值保持一行 */
+.gh-toolbar .gh-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.gh-toolbar .gh-field__label { white-space: nowrap; }
+
+.gh-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ------------------------------------------------------ 按钮 --- */
+
+.hub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: calc(7px * var(--gh-scale)) calc(13px * var(--gh-scale));
+  border-radius: var(--gh-radius-sm);
+  border: 1px solid var(--gh-line);
+  background: var(--gh-panel-2);
+  color: var(--gh-fg);
+  transition: .14s;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.hub-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--gh-accent) 14%, var(--gh-panel-2)); border-color: var(--gh-accent); }
+.hub-btn:active:not(:disabled) { transform: translateY(1px); }
+.hub-btn--sm { padding: 4px 9px; font-size: 12px; }
+.hub-btn--primary {
+  background: linear-gradient(135deg, var(--gh-accent), var(--gh-accent-2));
+  border-color: transparent;
+  color: var(--gh-accent-fg);
+  font-weight: 600;
+}
+.hub-btn--primary:hover:not(:disabled) { filter: brightness(1.08); background: linear-gradient(135deg, var(--gh-accent), var(--gh-accent-2)); }
+.hub-btn--danger { color: var(--gh-loss); border-color: color-mix(in srgb, var(--gh-loss) 35%, var(--gh-line)); }
+.hub-btn--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--gh-loss) 16%, var(--gh-panel-2)); border-color: var(--gh-loss); }
+.hub-btn--ghost { background: transparent; border-color: transparent; }
+.hub-btn--ghost:hover:not(:disabled) { background: var(--gh-panel-2); border-color: var(--gh-line); }
+.hub-btn--cheat {
+  color: var(--gh-accent-2);
+  border-color: color-mix(in srgb, var(--gh-accent-2) 40%, var(--gh-line));
+}
+.hub-btn--cheat:hover:not(:disabled) { background: color-mix(in srgb, var(--gh-accent-2) 18%, var(--gh-panel-2)); }
+
+.hub-icon-btn {
+  width: calc(30px * var(--gh-scale));
+  height: calc(30px * var(--gh-scale));
+  display: grid; place-items: center;
+  border-radius: var(--gh-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--gh-fg-2);
+  font-size: 14px;
+  transition: .14s;
+}
+.hub-icon-btn:hover { background: var(--gh-panel-2); color: var(--gh-fg); border-color: var(--gh-line); }
+
+.hub-input {
+  padding: calc(7px * var(--gh-scale)) calc(11px * var(--gh-scale));
+  border-radius: var(--gh-radius-sm);
+  border: 1px solid var(--gh-line);
+  background: var(--gh-bg-2);
+  width: 100%;
+  transition: .14s;
+}
+.hub-input:focus { outline: none; border-color: var(--gh-accent); box-shadow: 0 0 0 3px rgba(91, 140, 255, .16); }
+.hub-input--num { width: calc(90px * var(--gh-scale)); text-align: center; }
+
+.hub-select {
+  padding: calc(7px * var(--gh-scale)) calc(11px * var(--gh-scale));
+  border-radius: var(--gh-radius-sm);
+  border: 1px solid var(--gh-line);
+  background: var(--gh-bg-2);
+}
+.hub-select:focus { outline: none; border-color: var(--gh-accent); }
+
+/* ------------------------------------------------------ 面板/卡片 --- */
+
+.gh-panel {
+  background: var(--gh-panel);
+  border: 1px solid var(--gh-line);
+  border-radius: var(--gh-radius);
+  overflow: hidden;
+}
+.gh-panel__title {
+  padding: 9px 13px;
+  font-size: 12px;
+  color: var(--gh-muted);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--gh-line-soft);
+  background: var(--gh-panel-2);
+}
+.gh-panel__body { padding: 13px; }
+
+.hub-card {
+  background: var(--gh-panel);
+  border: 1px solid var(--gh-line);
+  border-radius: var(--gh-radius-lg);
+  padding: calc(18px * var(--gh-scale));
+  margin-bottom: 14px;
+}
+.hub-card h2 {
+  font-size: 15px; margin: 0 0 14px; font-weight: 650;
+  display: flex; align-items: center; gap: 8px;
+}
+.hub-card h3 {
+  font-size: 12px; color: var(--gh-muted); margin: 20px 0 10px;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+
+/* ------------------------------------------------------ 难度条 --- */
+
+.gh-diffbar {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--gh-panel-2);
+  border: 1px solid var(--gh-line);
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+.gh-diff {
+  border: 0;
+  background: transparent;
+  color: var(--gh-fg-2);
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  transition: .14s;
+  display: flex; flex-direction: column; align-items: center; line-height: 1.25;
+}
+.gh-diff:hover { color: var(--gh-fg); background: var(--gh-line-soft); }
+.gh-diff.is-active {
+  background: linear-gradient(135deg, var(--gh-accent), var(--gh-accent-2));
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(91, 140, 255, .3);
+}
+.gh-diff__sub { font-size: 10px; opacity: .78; }
+
+/* ------------------------------------------------------ 字段 --- */
+
+.gh-field { display: flex; flex-direction: column; gap: 5px; }
+.gh-field__label { font-size: 12px; color: var(--gh-muted); }
+
+.gh-form { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.gh-form--row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+
+/* ------------------------------------------------------ 存档槽 --- */
+
+.gh-slots { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.gh-slot {
+  display: flex; gap: 10px; align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--gh-line);
+  border-radius: var(--gh-radius);
+  background: var(--gh-panel-2);
+}
+.gh-slot.is-empty { opacity: .68; border-style: dashed; }
+.gh-slot.is-current { border-color: var(--gh-accent); box-shadow: 0 0 0 3px rgba(91, 140, 255, .12); }
+.gh-slot__no { font-size: 11px; color: var(--gh-muted); writing-mode: horizontal-tb; flex: none; }
+.gh-slot__body { flex: 1; min-width: 0; }
+.gh-slot__main { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gh-slot__sub { font-size: 11px; }
+.gh-slot__act { display: flex; gap: 4px; flex: none; }
+
+/* ------------------------------------------------------ 网格舞台 --- */
+
+.gh-grid { display: inline-block; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+
+/* ------------------------------------------------------ 模态框 --- */
+
+.hub-modal {
+  position: fixed; inset: 0; z-index: 9000;
+  background: rgba(6, 8, 12, .58);
+  backdrop-filter: blur(3px);
+  display: grid; place-items: center;
+  padding: 24px;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.hub-modal.is-in { opacity: 1; }
+.hub-modal__panel {
+  background: var(--gh-panel);
+  border: 1px solid var(--gh-line);
+  border-radius: var(--gh-radius-lg);
+  box-shadow: var(--gh-shadow);
+  width: 100%;
+  max-width: 640px;
+  max-height: min(86vh, 900px);
+  display: flex; flex-direction: column;
+  transform: translateY(10px) scale(.985);
+  transition: transform .2s cubic-bezier(.2, .9, .3, 1.2);
+  overflow: hidden;
+}
+.hub-modal.is-in .hub-modal__panel { transform: none; }
+.hub-modal__head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--gh-line);
+}
+.hub-modal__head h2 { font-size: 15px; margin: 0; flex: 1; font-weight: 650; }
+.hub-modal__body { padding: 16px; overflow: auto; flex: 1; min-height: 0; }
+.hub-modal__foot {
+  padding: 12px 16px;
+  border-top: 1px solid var(--gh-line);
+  display: flex; justify-content: flex-end; gap: 8px;
+  background: var(--gh-panel-2);
+}
+
+/* ------------------------------------------------------ Toast --- */
+
+#hub-toast-root {
+  position: fixed;
+  left: 50%;
+  bottom: calc(26px * var(--gh-scale));
+  transform: translateX(-50%);
+  z-index: 9500;
+  display: flex; flex-direction: column; gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+.hub-toast {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 15px;
+  border-radius: 99px;
+  background: var(--gh-panel);
+  border: 1px solid var(--gh-line);
+  box-shadow: var(--gh-shadow);
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(10px) scale(.96);
+  transition: .28s cubic-bezier(.2, .9, .3, 1.3);
+  max-width: 78vw;
+}
+.hub-toast.is-in { opacity: 1; transform: none; }
+.hub-toast__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gh-accent); flex: none; }
+.hub-toast--success .hub-toast__dot { background: var(--gh-win); }
+.hub-toast--warn .hub-toast__dot { background: var(--gh-warn); }
+.hub-toast--error .hub-toast__dot { background: var(--gh-loss); }
+
+/* ------------------------------------------------------ 统计表 --- */
+
+.gh-kpis {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(calc(150px * var(--gh-scale)), 1fr));
+}
+.gh-kpi {
+  background: var(--gh-panel-2);
+  border: 1px solid var(--gh-line);
+  border-radius: var(--gh-radius);
+  padding: 12px 14px;
+}
+.gh-kpi__label { font-size: 11.5px; color: var(--gh-muted); display: block; }
+.gh-kpi__value { font-size: calc(21px * var(--gh-scale)); font-weight: 660; display: block; margin: 3px 0 1px; letter-spacing: -.01em; }
+.gh-kpi__sub { font-size: 11.5px; color: var(--gh-muted); display: block; }
+
+.gh-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.gh-table th {
+  text-align: left; color: var(--gh-muted); font-weight: 600; font-size: 11.5px;
+  padding: 8px 10px; border-bottom: 1px solid var(--gh-line); white-space: nowrap;
+}
+.gh-table td { padding: 8px 10px; border-bottom: 1px solid var(--gh-line-soft); font-variant-numeric: tabular-nums; }
+.gh-table tr:hover td { background: var(--gh-panel-2); }
+.gh-table .num { text-align: right; }
+
+.gh-scroll-x { overflow-x: auto; }
+
+/* 迷你柱状图 */
+.gh-chart { display: flex; align-items: flex-end; gap: 2px; height: calc(120px * var(--gh-scale)); }
+.gh-chart__bar {
+  flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end;
+  align-items: center; position: relative; min-width: 3px;
+}
+.gh-chart__bar i {
+  display: block; width: 100%; background: var(--gh-line); border-radius: 3px 3px 0 0;
+  transition: height .3s ease;
+}
+.gh-chart__bar.has i { background: linear-gradient(180deg, var(--gh-accent), color-mix(in srgb, var(--gh-accent) 60%, #2a3a6a)); }
+.gh-chart__bar:hover i { filter: brightness(1.25); }
+.gh-chart__xaxis { display: flex; gap: 2px; margin-top: 6px; }
+.gh-chart__xaxis span { flex: 1; font-size: 9px; color: var(--gh-muted); text-align: center; min-width: 3px; }
+
+/* 占比条 */
+.gh-share { display: grid; gap: 8px; }
+.gh-share__row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+.gh-share__name { font-size: 13px; }
+.gh-share__val { font-size: 12px; color: var(--gh-muted); font-variant-numeric: tabular-nums; }
+.gh-share__track { grid-column: 1 / -1; height: 7px; border-radius: 99px; background: var(--gh-bg-2); overflow: hidden; }
+.gh-share__fill { height: 100%; border-radius: 99px; transition: width .35s ease; }
+
+/* 时间轴（时间机器） */
+.gh-timeline { display: flex; flex-direction: column-reverse; gap: 3px; max-height: 380px; overflow: auto; padding-right: 4px; }
+.gh-tl-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 6px 10px; border-radius: 7px;
+  border: 1px solid transparent;
+  background: var(--gh-panel-2);
+  font-size: 12.5px; cursor: pointer;
+  text-align: left; width: 100%;
+}
+.gh-tl-item:hover { border-color: var(--gh-accent); }
+.gh-tl-item.is-active { background: color-mix(in srgb, var(--gh-accent) 18%, var(--gh-panel-2)); border-color: var(--gh-accent); font-weight: 600; }
+.gh-tl-item.is-ghost { opacity: .55; }
+.gh-tl-item__no { color: var(--gh-muted); font-size: 11px; font-variant-numeric: tabular-nums; flex: none; width: 42px; }
+.gh-tl-item__label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gh-tl-item__time { color: var(--gh-muted); font-size: 11px; flex: none; }
+.gh-tl-tag { font-size: 10px; padding: 1px 5px; border-radius: 5px; background: var(--gh-line); color: var(--gh-fg-2); flex: none; }
+.gh-tl-tag[data-tag="win"] { background: rgba(61, 220, 151, .18); color: var(--gh-win); }
+.gh-tl-tag[data-tag="loss"] { background: rgba(255, 107, 107, .18); color: var(--gh-loss); }
+.gh-tl-tag[data-tag="cheat"] { background: rgba(143, 107, 255, .2); color: #b39bff; }
+.gh-tl-tag[data-tag="auto"] { background: rgba(91, 140, 255, .16); color: var(--gh-accent); }
+
+/* ------------------------------------------------------ 空状态 --- */
+
+.gh-empty { text-align: center; padding: 44px 20px; color: var(--gh-muted); }
+.gh-empty__icon { font-size: 38px; opacity: .5; display: block; margin-bottom: 10px; }
+
+/* ------------------------------------------------------ 帮助 --- */
+
+.gh-help h4 { margin: 16px 0 6px; font-size: 13px; }
+.gh-help p, .gh-help li { font-size: 13px; color: var(--gh-fg-2); }
+.gh-help ul { margin: 6px 0; padding-left: 20px; }
+.gh-help kbd {
+  font-family: var(--gh-mono); font-size: 11px;
+  background: var(--gh-bg-2); border: 1px solid var(--gh-line);
+  border-bottom-width: 2px; border-radius: 5px;
+  padding: 1px 6px; margin: 0 1px; white-space: nowrap;
+}
+
+/* ------------------------------------------------------ 响应式 --- */
+
+@media (max-width: 880px) {
+  .gh-app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .gh-side { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--gh-line); }
+  .gh-side__brand { border-bottom: 0; }
+  .gh-side__nav { display: flex; overflow-x: auto; padding: 8px; gap: 4px; }
+  .gh-side__group, .gh-side__foot { display: none; }
+  .gh-navitem { width: auto; margin: 0; }
+  .gh-navitem__meta, .gh-navitem__badge { display: none; }
+}
+
+/* 侧边栏收起（Ctrl+B） */
+body.gh-side-hidden .gh-app { grid-template-columns: 0 1fr; }
+body.gh-side-hidden .gh-side { overflow: hidden; border: 0; }
+
+/* 全屏专注模式 */
+body.gh-focus .gh-topbar { opacity: .35; transition: opacity .2s; }
+body.gh-focus .gh-topbar:hover { opacity: 1; }
+
+/* 说明：.gh-game-hud 和 .gh-root 的规则在「内容区」那一节定义，见文件上方。
+   这里刻意留空 —— 之前两处重复定义导致 flex-shrink 被覆盖，HUD 被压成 0 高度。 */
+
+/* ============================================================================
+ * 纸牌通用件（空当接龙 / 蜘蛛纸牌共用）
+ *
+ * 放在核心样式里而不是各游戏自己注入，是因为两个游戏原本各写一份，
+ * 蜘蛛还借用了空当接龙的 .gh-fc__* 类名 —— 如果玩家先开蜘蛛、
+ * 从没开过空当接龙，那些样式根本不存在，牌列会竖成一长条。
+ * ==========================================================================*/
+
+:root {
+  --gh-card-w: 64px;
+  --gh-card-h: 74px;
+}
+
+/* 牌列容器：居中，两侧留白对称 */
+.gh-fc__cols {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  width: 100%;
+}
+.gh-fc__col { position: relative; width: var(--gh-card-w); }
+.gh-fc__slot {
+  width: var(--gh-card-w);
+  height: var(--gh-card-h);
+  border-radius: 8px;
+  border: 1.5px dashed var(--gh-line);
+  opacity: .45;
+}
+.gh-fc__card { position: absolute; left: 0; cursor: grab; }
+.gh-fc__card:active { cursor: grabbing; }
+
+/* 牌面：白底 + 深色字 + 红黑分色，画成真扑克牌的样子 */
+.gh-card {
+  width: var(--gh-card-w);
+  height: var(--gh-card-h);
+  border-radius: 7px;
+  background: #fbfcfe;
+  border: 1px solid #c8d0e0;
+  position: relative;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  transition: box-shadow .12s, transform .12s;
+  display: block;
+  font-family: var(--gh-mono);
+  user-select: none;
+  -webkit-user-select: none;
+  color: #1b2230;
+  overflow: hidden;
+}
+.gh-card:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+.gh-card.is-red { color: #d92b2b; }
+.gh-card.is-black { color: #1b2230; }
+
+/* 角标：左上「点数+花色」，右下倒过来一份 */
+.gh-card__corner {
+  position: absolute;
+  top: 3px; left: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  gap: 1px;
+}
+.gh-card__r { font-size: calc(var(--gh-card-w) * .30); font-weight: 800; letter-spacing: -.03em; }
+.gh-card__s { font-size: calc(var(--gh-card-w) * .26); }
+.gh-card__corner--br { top: auto; left: auto; bottom: 3px; right: 5px; transform: rotate(180deg); }
+
+/* 中央大花色 */
+.gh-card__center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--gh-card-w) * .58);
+  opacity: .9;
+  pointer-events: none;
+}
+
+/* 空槽位（自由格 / 空列）：虚线要够粗才看得清。
+   之前是 1.5px + opacity .55，在暗色主题下几乎看不见。 */
+.gh-card.is-empty {
+  background: rgba(255, 255, 255, .035);
+  border: 2.5px dashed var(--gh-line);
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+  color: var(--gh-muted);
+  font-size: 20px;
+  opacity: 1;
+}
+.gh-card.is-empty:hover {
+  border-color: var(--gh-accent);
+  background: color-mix(in srgb, var(--gh-accent) 12%, transparent);
+}
+.gh-card.is-empty:hover { transform: none; box-shadow: none; }
+.gh-card.is-sel {
+  outline: 3px solid var(--gh-accent);
+  outline-offset: -1px;
+  box-shadow: 0 6px 20px rgba(91, 140, 255, .5);
+}
+.gh-card.is-dragging { opacity: .85; box-shadow: 0 12px 28px rgba(0, 0, 0, .55); z-index: 999; }
+.gh-card.is-collectable::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px rgba(61, 220, 151, .55);
+  pointer-events: none;
+}
+
+/* 背面牌 */
+.gh-card.is-back {
+  background: repeating-linear-gradient(45deg, #2b3350, #2b3350 5px, #333c5e 5px, #333c5e 10px);
+  border-color: #3d4870;
+}
+
+/* 拖拽跟随的幽灵牌堆 */
+.gh-drag-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9500;
+  opacity: .92;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .5));
+}
+
+/* 可放置目标高亮 */
+.gh-fc__col.is-drop,
+.gh-fc__freecell.is-drop {
+  outline: 3px dashed var(--gh-win);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* 一张牌都没有时的占位：至少保证列宽正确 */
+.gh-fc__col.is-empty { min-height: var(--gh-card-h); }

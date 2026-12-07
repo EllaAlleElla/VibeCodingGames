@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>本地游戏器</title>
+<meta name="description" content="完全本地运行的棋牌益智游戏集合，含统计、连胜、存档与作弊修复">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='78' font-size='82'>🎮</text></svg>">
+
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/layout.css">
+
+<!-- 游戏自己的样式由各模块注入，这里不重复 -->
+
+<style>
+  /* 首屏骨架：脚本加载期间的占位，避免白屏 */
+  #gh-boot {
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+    background: #0f1116; color: #79839a;
+    font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    z-index: 9999;
+  }
+  #gh-boot .spin {
+    width: 26px; height: 26px; margin: 0 auto 12px;
+    border: 2px solid #262d3b; border-top-color: #5b8cff;
+    border-radius: 50%; animation: gh-spin .7s linear infinite;
+  }
+  @keyframes gh-spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div id="gh-boot"><div style="text-align:center"><div class="spin"></div>正在启动…</div></div>
+
+<div id="gh-app" class="gh-app"></div>
+<div id="hub-modal-root"></div>
+<div id="hub-toast-root"></div>
+
+<!-- ======================================================================
+     脚本加载顺序：
+       1. core/          核心层（无依赖，顺序固定）
+       2. games/         每个游戏一个文件
+
+     ★ 想加新游戏：在下面的 games 区块最后再加一行 script 标签，
+       指向你的新游戏文件即可（例如 js/games/mygame.js）。
+       统计数据会自动按游戏 meta.id 归档，老数据完全不受影响。
+     ★ 想删掉某个游戏：直接注释掉那一行。它的历史数据会保留在
+       「历史数据」分组里，不会丢。
+     ====================================================================== -->
+
+<!-- ---------- 核心层 ---------- -->
+<script src="js/core/util.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/timer.js"></script>
+<script src="js/core/stats.js"></script>
+<script src="js/core/history.js"></script>
+<script src="js/core/report.js"></script>
+<script src="js/core/game-base.js"></script>
+<script src="js/core/noguess.js"></script>
+
+<!-- ---------- 游戏 ---------- -->
+<script src="js/games/minesweeper.js"></script>
+<script src="js/games/sudoku.js"></script>
+<script src="js/games/nonogram.js"></script>
+<script src="js/games/freecell.js"></script>
+<script src="js/games/spider.js"></script>
+<script src="js/games/pipes.js"></script>
+
+<!-- ---------- 外壳（必须最后） ---------- -->
+<script src="js/shell.js"></script>
+
+<script>
+(function () {
+  // 兜底：如果某个核心脚本加载失败，这里也要能安全运行，不能连累后面的报错提示
+  window.GameHub = window.GameHub || {};
+
+  // 单文件导出时用于定位源码；直接双击打开时这些会 404，交由外壳提示。
+  window.GameHub._sourceFiles = [
+    'css/theme.css',
+    'css/layout.css',
+    'js/core/util.js',
+    'js/core/store.js',
+    'js/core/timer.js',
+    'js/core/stats.js',
+    'js/core/history.js',
+    'js/core/report.js',
+    'js/core/game-base.js',
+    'js/core/noguess.js',
+    'js/games/minesweeper.js',
+    'js/games/sudoku.js',
+    'js/games/nonogram.js',
+    'js/games/freecell.js',
+    'js/games/spider.js',
+    'js/games/pipes.js',
+    'js/shell.js'
+  ];
+
+  // 启动完成后移除占位
+  window.addEventListener('load', function () {
+    var boot = document.getElementById('gh-boot');
+    if (boot && window.GameHub && window.GameHub.shell) {
+      setTimeout(function () {
+        boot.style.transition = 'opacity .3s';
+        boot.style.opacity = '0';
+        setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 320);
+      }, 120);
+    }
+  });
+
+  // 全局兜底错误处理：脚本出错时别白屏
+  window.addEventListener('error', function (e) {
+    var boot = document.getElementById('gh-boot');
+    if (boot) {
+      boot.innerHTML = '<div style="max-width:560px;text-align:center;padding:24px">' +
+        '<div style="font-size:32px;margin-bottom:10px">⚠️</div>' +
+        '<div style="color:#e9edf5;margin-bottom:8px">启动出错</div>' +
+        '<div style="font-size:12.5px">' + String(e.message || e.error || '未知错误') + '</div>' +
+        '<div style="font-size:12px;margin-top:14px;opacity:.8">' +
+        '如果你是直接双击打开的，请确认 css/ 和 js/ 文件夹与「游戏器.html」在同一目录下。</div>' +
+        '</div>';
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

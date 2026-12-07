@@ -1,0 +1,53 @@
+name: Release games
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 为每个游戏打包并发布（已存在的版本会跳过）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/release.py <<'PY'
+          import os, subprocess, zipfile
+
+          # 目录, 版本, 标题, zip 内的主文件名
+          GAMES = [
+              ("game-hub", "v1.0", "本地游戏器", None),
+              ("spider-solitaire", "v1.0", "蜘蛛纸牌", "蜘蛛纸牌.html"),
+              ("tape-3d", "v1.0", "撕胶带 3D", None),
+              ("nonogram-solver", "v1.0", "数织解题器", "数织解题器.html"),
+          ]
+
+          for folder, version, title, rename in GAMES:
+              tag = f"{folder}-{version}"
+              if subprocess.run(["gh", "release", "view", tag], capture_output=True).returncode == 0:
+                  continue
+              path = f"/tmp/{tag}.zip"
+              with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+                  for root, _, files in os.walk(folder):
+                      for name in files:
+                          full = os.path.join(root, name)
+                          rel = os.path.relpath(full, folder)
+                          # 游戏器的 index.html 只是网页版跳转页
+                          if folder == "game-hub" and rel == "index.html":
+                              continue
+                          if rename and rel == "index.html":
+                              rel = rename
+                          z.write(full, f"{folder}/{rel}")
+              url = f"https://ellaalleella.github.io/VibeCodingGames/{folder}/"
+              subprocess.run(["gh", "release", "create", tag, path,
+                              "--title", f"{title} {version}",
+                              "--notes", f"在线游玩：{url}\n\n离线游玩：下载 zip，解压后用浏览器打开 HTML 文件。",
+                              "--target", os.environ["GITHUB_SHA"]], check=True)
+          PY
+          python3 /tmp/release.py
